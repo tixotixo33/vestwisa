@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — VestWise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --navy: #07091A; --navy-2: #0D1130; --navy-3: #141940; --teal: #00D4AA; --teal-dim: rgba(0,212,170,0.1); --white: #fff; --gray: #8892A4; --gray-light: #B8C2D0; --border: rgba(255,255,255,0.08); --red: #FF5A5A; }
+    body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { position: fixed; top: 0; left: 0; width: 240px; height: 100vh; background: var(--navy-2); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; text-decoration: none; color: var(--white); padding: 8px; margin-bottom: 32px; }
+    .logo-icon { width: 28px; height: 28px; background: var(--teal); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .nav-label { font-size: 0.7rem; color: var(--gray); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 8px; margin-bottom: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: var(--gray-light); text-decoration: none; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; margin-bottom: 2px; cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover, .nav-item.active { background: var(--teal-dim); color: var(--white); }
+    .nav-item.active { color: var(--teal); }
+    .sidebar-bottom { margin-top: auto; }
+    .user-chip { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.04); }
+    .user-avatar { width: 32px; height: 32px; background: var(--teal); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; color: var(--navy); flex-shrink: 0; }
+    .user-name { font-size: 0.82rem; font-weight: 600; }
+    .user-plan { font-size: 0.72rem; color: var(--teal); }
+
+    /* MAIN */
+    .main { margin-left: 240px; padding: 32px 36px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+    .page-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-sub { color: var(--gray); font-size: 0.85rem; margin-top: 4px; }
+    .btn-add { background: var(--teal); color: var(--navy); font-weight: 700; font-size: 0.88rem; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-add:hover { opacity: 0.88; }
+
+    /* STATS ROW */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .stat-label { font-size: 0.72rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; }
+    .stat-value.red { color: var(--red); }
+    .stat-value.teal { color: var(--teal); }
+    .stat-sub { font-size: 0.75rem; color: var(--gray); margin-top: 4px; }
+    .stat-sub.warn { color: var(--red); }
+
+    /* VESTING TABLE */
+    .section { background: var(--navy-2); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .section-title { font-size: 0.95rem; font-weight: 700; }
+    .section-sub { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { font-size: 0.72rem; color: var(--gray); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 24px; text-align: left; border-bottom: 1px solid var(--border); }
+    .table td { padding: 14px 24px; font-size: 0.88rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .table tr:last-child td { border-bottom: none; }
+    .table tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 0.72rem; font-weight: 700; }
+    .badge.upcoming { background: rgba(0,212,170,0.12); color: var(--teal); }
+    .badge.overdue { background: rgba(255,90,90,0.12); color: var(--red); }
+    .badge.paid { background: rgba(255,255,255,0.07); color: var(--gray); }
+    .gap-value { color: var(--red); font-weight: 700; }
+    .empty-state { text-align: center; padding: 48px 24px; color: var(--gray); }
+    .empty-state h3 { font-size: 1rem; color: var(--gray-light); margin-bottom: 8px; }
+    .empty-state p { font-size: 0.85rem; margin-bottom: 20px; }
+
+    /* QUARTERLY ALERT */
+    .alert-box { background: rgba(255,90,90,0.08); border: 1px solid rgba(255,90,90,0.2); border-radius: 14px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .alert-text h3 { font-size: 0.95rem; font-weight: 700; color: var(--red); margin-bottom: 4px; }
+    .alert-text p { font-size: 0.85rem; color: var(--gray-light); }
+    .btn-pay { background: var(--red); color: var(--white); font-weight: 700; font-size: 0.85rem; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; white-space: nowrap; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; display: none; }
+    .modal { background: var(--navy-2); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 480px; }
+    .modal h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: 6px; }
+    .modal p { font-size: 0.85rem; color: var(--gray-light); margin-bottom: 24px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--gray-light); font-weight: 500; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--white); font-family: 'Inter', sans-serif; font-size: 0.88rem; padding: 10px 12px; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--teal); }
+    .form-group select option { background: var(--navy-2); }
+    .modal-btns { display: flex; gap: 12px; margin-top: 8px; }
+    .btn-cancel { flex: 1; background: transparent; border: 1px solid var(--border); color: var(--gray-light); font-weight: 600; font-size: 0.9rem; padding: 12px; border-radius: 8px; cursor: pointer; }
+    .btn-save { flex: 2; background: var(--teal); color: var(--navy); font-weight: 700; font-size: 0.9rem; padding: 12px; border-radius: 8px; border: none; cursor: pointer; }
+    .loading { opacity: 0.5; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">◈</div>
+    VestWise
+  </a>
+
+  <div class="nav-label">Menu</div>
+  <button class="nav-item active" onclick="showPage('overview')">📊 Overview</button>
+  <button class="nav-item" onclick="showPage('grants')">📋 My Grants</button>
+  <button class="nav-item" onclick="showPage('calendar')">📅 Tax Calendar</button>
+  <button class="nav-item" onclick="showPage('settings')">⚙️ Settings</button>
+
+  <div class="sidebar-bottom">
+    <div class="user-chip">
+      <div class="user-avatar" id="sidebar-avatar">?</div>
+      <div>
+        <div class="user-name" id="sidebar-name">Loading...</div>
+        <div class="user-plan" id="sidebar-plan">Active</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- QUARTERLY ALERT -->
+  <div class="alert-box" id="quarterly-alert" style="display:none;">
+    <div class="alert-text">
+      <h3>⚠ Quarterly payment due <span id="alert-date"></span></h3>
+      <p>Estimated payment to IRS: <strong id="alert-amount"></strong> — based on your vesting activity this quarter.</p>
+    </div>
+    <button class="btn-pay" onclick="window.open('https://www.eftps.gov','_blank')">Pay on EFTPS →</button>
+  </div>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="page-title" id="page-title">Overview</div>
+      <div class="page-sub" id="page-sub">Your RSU tax dashboard</div>
+    </div>
+    <button class="btn-add" onclick="openModal()">+ Add RSU Grant</button>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Vesting Value</div>
+      <div class="stat-value" id="stat-total">$0</div>
+      <div class="stat-sub">This year</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Withheld by Company</div>
+      <div class="stat-value teal" id="stat-withheld">$0</div>
+      <div class="stat-sub">22% flat rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Estimated Tax Owed</div>
+      <div class="stat-value red" id="stat-owed">$0</div>
+      <div class="stat-sub">Based on your profile</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tax Gap</div>
+      <div class="stat-value red" id="stat-gap">$0</div>
+      <div class="stat-sub warn" id="stat-gap-sub">You may owe this much more</div>
+    </div>
+  </div>
+
+  <!-- VESTING TABLE -->
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Upcoming Vesting Events</div>
+        <div class="section-sub">Estimated tax amounts. Consult a CPA for personalized advice.</div>
+      </div>
+    </div>
+    <div id="events-container">
+      <div class="empty-state">
+        <h3>No vesting events yet</h3>
+        <p>Add your RSU grant to see your tax estimates.</p>
+        <button class="btn-add" onclick="openModal()">+ Add RSU Grant</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD GRANT MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Add RSU Grant</h2>
+    <p>Enter your grant details to calculate your tax estimates.</p>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Company name</label>
+        <input type="text" id="m-company" placeholder="Google" />
+      </div>
+      <div class="form-group">
+        <label>Ticker (optional)</label>
+        <input type="text" id="m-ticker" placeholder="GOOG" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Total shares granted</label>
+        <input type="number" id="m-shares" placeholder="200" />
+      </div>
+      <div class="form-group">
+        <label>Current share price ($)</label>
+        <input type="number" id="m-price" placeholder="175.00" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Next vest date</label>
+        <input type="date" id="m-date" />
+      </div>
+      <div class="form-group">
+        <label>Shares vesting</label>
+        <input type="number" id="m-vest-shares" placeholder="50" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Your base salary ($)</label>
+        <input type="number" id="m-salary" placeholder="180000" />
+      </div>
+      <div class="form-group">
+        <label>State</label>
+        <select id="m-state">
+          <option value="">Select state</option>
+          <option value="CA">California (9.3–13.3%)</option>
+          <option value="NY">New York (10.9%)</option>
+          <option value="WA">Washington (0%)</option>
+          <option value="TX">Texas (0%)</option>
+          <option value="FL">Florida (0%)</option>
+          <option value="IL">Illinois (4.95%)</option>
+          <option value="MA">Massachusetts (5%)</option>
+          <option value="CO">Colorado (4.4%)</option>
+          <option value="OTHER">Other state</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveGrant()">Calculate & Save →</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/tax-calculator.js"></script>
+<script>
+  const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  let currentUser = null;
+  let events = [];
+
+  // --- AUTH CHECK ---
+  async function init() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+    currentUser = session.user;
+    loadProfile();
+    loadEvents();
+    checkQuarterlyAlert();
+  }
+
+  async function loadProfile() {
+    const { data } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+    if (data) {
+      const initials = (data.full_name || data.email || 'U').charAt(0).toUpperCase();
+      document.getElementById('sidebar-avatar').textContent = initials;
+      document.getElementById('sidebar-name').textContent = data.full_name || data.email;
+      document.getElementById('sidebar-plan').textContent =
+        data.subscription_status === 'trialing' ? 'Trial' :
+        data.subscription_status === 'active' ? '✓ Active' : data.subscription_status;
+    }
+  }
+
+  async function loadEvents() {
+    const { data } = await supabase
+      .from('vesting_events')
+      .select('*, vesting_grants(company_name, ticker)')
+      .eq('user_id', currentUser.id)
+      .order('vest_date', { ascending: true });
+
+    events = data || [];
+    renderStats();
+    renderTable();
+  }
+
+  function renderStats() {
+    const totalValue = events.reduce((s, e) => s + (e.gross_value || 0), 0);
+    const withheld = events.reduce((s, e) => s + (e.withheld_amount || 0), 0);
+    const owed = events.reduce((s, e) => s + (e.actual_tax_owed || 0), 0);
+    const gap = Math.max(0, owed - withheld);
+
+    document.getElementById('stat-total').textContent = fmt(totalValue);
+    document.getElementById('stat-withheld').textContent = fmt(withheld);
+    document.getElementById('stat-owed').textContent = fmt(owed);
+    document.getElementById('stat-gap').textContent = fmt(gap);
+  }
+
+  function renderTable() {
+    if (!events.length) return;
+    const container = document.getElementById('events-container');
+    container.innerHTML = `
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Vest Date</th>
+            <th>Shares</th>
+            <th>Gross Value</th>
+            <th>Withheld (22%)</th>
+            <th>Est. Tax Owed</th>
+            <th>Gap</th>
+            <th>Q Payment Due</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${events.map(e => `
+            <tr>
+              <td><strong>${e.vesting_grants?.company_name || '—'}</strong> ${e.vesting_grants?.ticker ? `<span style="color:var(--gray);font-size:0.78rem;">${e.vesting_grants.ticker}</span>` : ''}</td>
+              <td>${formatDate(e.vest_date)}</td>
+              <td>${e.shares}</td>
+              <td>${fmt(e.gross_value)}</td>
+              <td style="color:var(--teal)">${fmt(e.withheld_amount)}</td>
+              <td>${fmt(e.actual_tax_owed)}</td>
+              <td class="gap-value">${fmt(e.tax_gap)}</td>
+              <td><span class="badge upcoming">${formatDate(e.quarterly_payment_due)}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  }
+
+  function checkQuarterlyAlert() {
+    const today = new Date();
+    const deadlines = [
+      { date: new Date(today.getFullYear(), 0, 15), label: 'Jan 15' },
+      { date: new Date(today.getFullYear(), 3, 15), label: 'Apr 15' },
+      { date: new Date(today.getFullYear(), 5, 15), label: 'Jun 15' },
+      { date: new Date(today.getFullYear(), 8, 15), label: 'Sep 15' },
+    ];
+    const next = deadlines.find(d => d.date > today);
+    if (next) {
+      const days = Math.ceil((next.date - today) / 86400000);
+      if (days <= 21) {
+        document.getElementById('quarterly-alert').style.display = 'flex';
+        document.getElementById('alert-date').textContent = `${next.label} (in ${days} days)`;
+      }
+    }
+  }
+
+  // --- MODAL ---
+  function openModal() { document.getElementById('modal').style.display = 'flex'; }
+  function closeModal() { document.getElementById('modal').style.display = 'none'; }
+  document.getElementById('modal').addEventListener('click', e => { if (e.target === document.getElementById('modal')) closeModal(); });
+
+  async function saveGrant() {
+    const company = document.getElementById('m-company').value.trim();
+    const ticker = document.getElementById('m-ticker').value.trim().toUpperCase();
+    const totalShares = parseFloat(document.getElementById('m-shares').value);
+    const price = parseFloat(document.getElementById('m-price').value);
+    const vestDate = document.getElementById('m-date').value;
+    const vestShares = parseFloat(document.getElementById('m-vest-shares').value);
+    const salary = parseFloat(document.getElementById('m-salary').value) || 0;
+    const state = document.getElementById('m-state').value;
+
+    if (!company || !totalShares || !price || !vestDate || !vestShares) {
+      alert('Please fill in all required fields.');
+      return;
+    }
+
+    // 1. Ustvari grant
+    const { data: grant, error: gErr } = await supabase.from('vesting_grants').insert({
+      user_id: currentUser.id,
+      company_name: company,
+      ticker,
+      total_shares: totalShares,
+    }).select().single();
+
+    if (gErr) { alert('Error saving grant: ' + gErr.message); return; }
+
+    // 2. Izračunaj davke
+    const grossValue = vestShares * price;
+    const withheld = grossValue * 0.22;
+    const taxCalc = calculateRSUTax(grossValue, salary, state);
+    const gap = Math.max(0, taxCalc.totalTax - withheld);
+    const qDue = nextQuarterlyDeadline(vestDate);
+
+    // 3. Ustvari event
+    await supabase.from('vesting_events').insert({
+      grant_id: grant.id,
+      user_id: currentUser.id,
+      vest_date: vestDate,
+      shares: vestShares,
+      price_at_vest: price,
+      gross_value: grossValue,
+      withheld_amount: withheld,
+      effective_tax_rate: taxCalc.effectiveRate,
+      actual_tax_owed: taxCalc.totalTax,
+      tax_gap: gap,
+      quarterly_payment_due: qDue,
+    });
+
+    closeModal();
+    loadEvents();
+  }
+
+  function nextQuarterlyDeadline(vestDateStr) {
+    const d = new Date(vestDateStr);
+    const year = d.getFullYear();
+    const deadlines = [
+      new Date(year, 0, 15), new Date(year, 3, 15),
+      new Date(year, 5, 15), new Date(year, 8, 15),
+      new Date(year + 1, 0, 15),
+    ];
+    return deadlines.find(dl => dl > d).toISOString().split('T')[0];
+  }
+
+  function fmt(n) { return '$' + Math.round(n || 0).toLocaleString(); }
+  function formatDate(s) { if (!s) return '—'; return new Date(s + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function showPage(p) { /* TODO: multi-page navigation */ }
+
+  init();
+</script>
+
+</body>
+</html>
