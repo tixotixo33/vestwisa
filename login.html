@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — VestWise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --navy: #07091A; --navy-2: #0D1130; --teal: #00D4AA; --white: #fff; --gray: #8892A4; --gray-light: #B8C2D0; --border: rgba(255,255,255,0.08); --red: #FF5A5A; }
+    body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 20px; padding: 44px; width: 100%; max-width: 420px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; margin-bottom: 32px; text-decoration: none; color: var(--white); }
+    .logo-icon { width: 32px; height: 32px; background: var(--teal); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .subtitle { color: var(--gray-light); font-size: 0.9rem; margin-bottom: 32px; }
+    label { display: block; font-size: 0.82rem; color: var(--gray-light); font-weight: 500; margin-bottom: 6px; }
+    input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--white); font-family: 'Inter', sans-serif; font-size: 0.9rem; padding: 12px 14px; outline: none; transition: border-color 0.2s; margin-bottom: 16px; }
+    input:focus { border-color: var(--teal); }
+    input::placeholder { color: var(--gray); }
+    .forgot { text-align: right; margin-top: -10px; margin-bottom: 16px; }
+    .forgot a { font-size: 0.8rem; color: var(--teal); text-decoration: none; }
+    .btn { width: 100%; background: var(--teal); color: var(--navy); font-weight: 700; font-size: 1rem; padding: 14px; border-radius: 10px; border: none; cursor: pointer; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .register-link { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--gray); }
+    .register-link a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    .error { background: rgba(255,90,90,0.1); border: 1px solid rgba(255,90,90,0.3); color: var(--red); padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">◈</div>
+    VestWise
+  </a>
+
+  <h1>Welcome back</h1>
+  <p class="subtitle">Log in to your VestWise dashboard.</p>
+
+  <div class="error" id="error-msg"></div>
+
+  <label>Email</label>
+  <input type="email" id="email" placeholder="alex@google.com" />
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Your password" />
+
+  <div class="forgot"><a href="reset.html">Forgot password?</a></div>
+
+  <button class="btn" id="login-btn" onclick="handleLogin()">Log in →</button>
+
+  <div class="register-link">No account yet? <a href="register.html">Start free trial</a></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script>
+  const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+  // Če je že prijavljen, preusmeri
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) window.location.href = 'dashboard.html';
+  });
+
+  async function handleLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('login-btn');
+
+    if (!email || !password) {
+      document.getElementById('error-msg').textContent = 'Please enter email and password.';
+      document.getElementById('error-msg').style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+    document.getElementById('error-msg').style.display = 'none';
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = 'Log in →';
+      document.getElementById('error-msg').textContent = 'Invalid email or password.';
+      document.getElementById('error-msg').style.display = 'block';
+      return;
+    }
+
+    window.location.href = 'dashboard.html';
+  }
+
+  // Enter key
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+
+</body>
+</html>
