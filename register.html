@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Start Free Trial — VestWise</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --navy: #07091A; --navy-2: #0D1130; --teal: #00D4AA;
+      --white: #fff; --gray: #8892A4; --gray-light: #B8C2D0;
+      --border: rgba(255,255,255,0.08); --red: #FF5A5A;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card { background: var(--navy-2); border: 1px solid var(--border); border-radius: 20px; padding: 44px; width: 100%; max-width: 440px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; margin-bottom: 32px; text-decoration: none; color: var(--white); }
+    .logo-icon { width: 32px; height: 32px; background: var(--teal); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    h1 { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .subtitle { color: var(--gray-light); font-size: 0.9rem; margin-bottom: 32px; line-height: 1.5; }
+    .plan-toggle { display: flex; background: rgba(255,255,255,0.05); border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+    .plan-btn { flex: 1; padding: 10px; text-align: center; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--gray); border: none; background: transparent; transition: all 0.2s; }
+    .plan-btn.active { background: var(--teal); color: var(--navy); }
+    .plan-btn span { display: block; font-size: 0.75rem; font-weight: 500; margin-top: 2px; }
+    label { display: block; font-size: 0.82rem; color: var(--gray-light); font-weight: 500; margin-bottom: 6px; }
+    input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: var(--white); font-family: 'Inter', sans-serif; font-size: 0.9rem; padding: 12px 14px; outline: none; transition: border-color 0.2s; margin-bottom: 16px; }
+    input:focus { border-color: var(--teal); }
+    input::placeholder { color: var(--gray); }
+    .btn { width: 100%; background: var(--teal); color: var(--navy); font-weight: 700; font-size: 1rem; padding: 14px; border-radius: 10px; border: none; cursor: pointer; transition: opacity 0.2s; margin-top: 8px; }
+    .btn:hover { opacity: 0.88; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .note { font-size: 0.78rem; color: var(--gray); text-align: center; margin-top: 16px; line-height: 1.5; }
+    .login-link { text-align: center; margin-top: 24px; font-size: 0.85rem; color: var(--gray); }
+    .login-link a { color: var(--teal); text-decoration: none; font-weight: 600; }
+    .error { background: rgba(255,90,90,0.1); border: 1px solid rgba(255,90,90,0.3); color: var(--red); padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none; }
+    .save-badge { background: rgba(0,212,170,0.15); color: var(--teal); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">◈</div>
+    VestWise
+  </a>
+
+  <h1>Start your free trial</h1>
+  <p class="subtitle">14 days free, then billed automatically. Cancel anytime.</p>
+
+  <!-- Plan selector -->
+  <div class="plan-toggle">
+    <button class="plan-btn active" id="btn-monthly" onclick="selectPlan('monthly')">
+      Monthly
+      <span>$79 / month</span>
+    </button>
+    <button class="plan-btn" id="btn-annual" onclick="selectPlan('annual')">
+      Annual <span class="save-badge">SAVE 25%</span>
+      <span>$59 / month</span>
+    </button>
+  </div>
+
+  <div class="error" id="error-msg"></div>
+
+  <label>Full name</label>
+  <input type="text" id="name" placeholder="Alex Johnson" />
+
+  <label>Work email</label>
+  <input type="email" id="email" placeholder="alex@google.com" />
+
+  <label>Password</label>
+  <input type="password" id="password" placeholder="Min. 8 characters" />
+
+  <button class="btn" id="submit-btn" onclick="handleRegister()">
+    Continue to payment →
+  </button>
+
+  <p class="note">Your card is charged after the 14-day trial ends. Estimate may vary based on your tax situation.</p>
+
+  <div class="login-link">Already have an account? <a href="login.html">Log in</a></div>
+</div>
+
+<!-- Supabase SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script>
+  const supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+
+  let selectedPlan = 'monthly';
+
+  function selectPlan(plan) {
+    selectedPlan = plan;
+    document.getElementById('btn-monthly').classList.toggle('active', plan === 'monthly');
+    document.getElementById('btn-annual').classList.toggle('active', plan === 'annual');
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  async function handleRegister() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const btn = document.getElementById('submit-btn');
+
+    if (!name || !email || !password) return showError('Please fill in all fields.');
+    if (password.length < 8) return showError('Password must be at least 8 characters.');
+
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+    document.getElementById('error-msg').style.display = 'none';
+
+    // 1. Registracija v Supabase Auth
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: name } } });
+
+    if (error) {
+      btn.disabled = false;
+      btn.textContent = 'Continue to payment →';
+      return showError(error.message);
+    }
+
+    const userId = data.user.id;
+    // Posodobi ime v profilu
+    await supabase.from('profiles').update({ full_name: name }).eq('id', userId);
+
+    // 2. Preusmeri na Stripe Checkout
+    btn.textContent = 'Redirecting to payment...';
+
+    const priceId = selectedPlan === 'annual' ? CONFIG.STRIPE_ANNUAL_PRICE_ID : CONFIG.STRIPE_MONTHLY_PRICE_ID;
+
+    const res = await fetch('/api/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ priceId, userEmail: email, userId }),
+    });
+
+    const { url, error: stripeError } = await res.json();
+    if (stripeError) {
+      btn.disabled = false;
+      btn.textContent = 'Continue to payment →';
+      return showError(stripeError);
+    }
+
+    window.location.href = url;
+  }
+</script>
+
+</body>
+</html>
